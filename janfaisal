@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horror Voice Generator</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at center, #000 60%, #111);
+      color: #ff0000;
+      font-family: 'Creepster', 'Courier New', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.8em;
+      animation: flicker 2s infinite alternate;
+      text-shadow: 0 0 20px #f00, 0 0 40px #900;
+      margin-bottom: 40px;
+    }
+
+    @keyframes flicker {
+      0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+        opacity: 1;
+      }
+      20%, 24%, 55% {
+        opacity: 0.3;
+      }
+    }
+
+    textarea {
+      width: 80%;
+      max-width: 600px;
+      height: 180px;
+      background: rgba(20, 20, 20, 0.8);
+      color: #eee;
+      border: 2px solid #ff0000;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 16px;
+      resize: none;
+      box-shadow: 0 0 20px #900 inset;
+      outline: none;
+    }
+
+    button {
+      margin-top: 25px;
+      background: linear-gradient(90deg, #900, #f00);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 30px;
+      font-size: 18px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      box-shadow: 0 0 20px #f00;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: linear-gradient(90deg, #f00, #900);
+      box-shadow: 0 0 30px #f00;
+      transform: scale(1.05);
+    }
+
+    audio {
+      margin-top: 25px;
+      width: 80%;
+      max-width: 400px;
+    }
+
+    /* Fog animation */
+    .fog {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 200%;
+      height: 200%;
+      background: url('https://i.ibb.co/1vR0xnS/fog-texture.png') repeat;
+      opacity: 0.15;
+      animation: fogMove 60s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes fogMove {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    * {
+      z-index: 1;
+      position: relative;
+    }
+  </style>
+
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="fog"></div>
+  <h1>👁️ Horror Story Voice Generator 👁️</h1>
+
+  <textarea id="text" placeholder="Type your dark tale here..."></textarea><br>
+  <button onclick="speak()">Generate Horror Voice</button>
+  <audio id="audio" controls></audio>
+
+  <script>
+    async function speak() {
+      const text = document.getElementById("text").value;
+      if (!text) return alert("Please type a story first!");
+
+      const apiKey = "[hello.sara1]"; // 👈 Replace this with your real Google API Key
+      const url = "https://texttospeech.googleapis.com/v1/text:synthesize?key=" + apiKey;
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          input: { text },
+          voice: { languageCode: "en-US", name: "en-US-Wavenet-D" },
+          audioConfig: { audioEncoding: "MP3", pitch: -4, speakingRate: 0.85 }
+        })
+      });
+
+      const data = await response.json();
+      if (data.audioContent) {
+        const audio = document.getElementById("audio");
+        audio.src = "data:audio/mp3;base64," + data.audioContent;
+        audio.play();
+      } else {
+        alert("Error generating voice. Check your API key or text.");
+      }
+    }
+  </script>
+</body>
+</html>
